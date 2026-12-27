@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motoryzacja - PZP</title>
+<style>
+    * { box-sizing:border-box; }
+  body { font-family: Arial, sans-serif; background:#0d0d0d; color:white; margin:0; }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:15px 20px; border-bottom:1px solid #222; }
+  .logo { font-weight:bold; font-size:20px; }
+  .logo span { color:#e10600; }
+  .menu { font-size:24px; }
+  .container { max-width:500px; margin:auto; padding:20px; }
+  h1 { color:#e10600; text-align:center; font-size:42px; margin:10px 0; }
+  .opis { text-align:center; color:#ccc; }
+  .hero { width:100%; border-radius:15px; margin:15px 0; }
+  .kanal { display:block; background:#25D366; color:white; text-align:center; padding:15px; border-radius:12px; text-decoration:none; font-weight:bold; font-size:18px; }
+  .cechy { display:flex; justify-content:space-around; text-align:center; margin:20px 0; font-size:14px; }
+  .cechy div { flex:1; }
+  .check { color:#25D366; font-size:22px; font-weight:bold; }
+  .box { background:#1c1c1c; padding:20px; border-radius:15px; }
+  .box p { color:#aaa; }
+  label { display:block; margin:15px 0 5px; font-weight:bold; }
+  input { width:100%; padding:13px; border-radius:10px; border:1px solid #333; background:#2a2a2a; color:white; }
+  button { width:100%; background:#e10600; color:white; border:none; padding:15px; border-radius:12px; font-size:17px; font-weight:bold; margin-top:20px; cursor:pointer; }
+  #wynik { text-align:center; }
+  footer { text-align:center; color:#777; padding:25px; font-size:14px; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo"><span>M</span> Motoryzacja</div>
+  <div class="menu">☰</div>
+</div>
+
+<div class="container">
+<h1>Motoryzacja</h1>
+<p class="opis">Najlepsze auta i Formuła 1 na WhatsApp</p>
+
+<img class="hero" src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1000" alt="Auto sportowe">
+
+<a class="kanal" href="TU_WKLEJ_LINK_DO_KANALU">Dołącz do kanału</a>
+
+<div class="cechy">
+  <div><div class="check">✓</div>Aktualności</div>
+  <div><div class="check">✓</div>Zdjęcia i wideo</div>
+  <div><div class="check">✓</div>Bez spamu</div>
+</div>
+
+<div class="box">
+  <h2>Chcesz PZP?</h2>
+  <p>Wypełnij formularz, a napiszę do Ciebie na WhatsApp.</p>
+  <form id="pzpForm">
+    <label>Nazwa kanału</label>
+    <input name="nazwa_kanalu" placeholder="Wpisz nazwę kanału" required>
+
+    <label>Ilość obserwujących</label>
+    <input name="ilosc_obserwujacych" type="number" placeholder="np. 250" required>
+
+    <label>Tematyka</label>
+    <input name="tematyka" placeholder="np. motoryzacja, gry, memy" required>
+
+    <label>Numer telefonu</label>
+    <input name="telefon" type="tel" placeholder="np. 123 456 789" required>
+
+    <button type="submit">Wyślij zgłoszenie PZP</button>
+  </form>
+  <p id="wynik"></p>
+</div>
+</div>
+
+<footer>Motoryzacja © 2026<br>Wszystkie prawa zastrzeżone</footer>
+
+<script>
+document.getElementById("pzpForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const wynik = document.getElementById("wynik");
+  wynik.innerText = "Wysyłanie...";
+  try {
+    const odp = await fetch("https://formsubmit.co/ajax/TWOJ_EMAIL", {
+      method: "POST",
+      body: new FormData(this),
+      headers: { "Accept": "application/json" }
+    });
+    wynik.innerText = odp.ok ? "Wysłano! Napiszę do Ciebie na WhatsApp." : "Błąd. Spróbuj jeszcze raz.";
+    if (odp.ok) this.reset();
+  } catch {
+    wynik.innerText = "Brak internetu albo błąd wysyłania.";
+  }
+});
+</script>
+</body>
+</html>
