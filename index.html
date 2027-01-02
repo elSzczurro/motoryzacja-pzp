@@ -21,12 +21,13 @@
   .box p { color:#aaa; text-align:center; }
   .wybory { display:flex; gap:12px; }
   .wybor { flex:1; background:#2a2a2a; color:white; border:1px solid #333; padding:18px 10px; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer; }
-  .wybor:active { background:#e10600; }
   label { display:block; margin:15px 0 5px; font-weight:bold; }
   input { width:100%; padding:13px; border-radius:10px; border:1px solid #333; background:#2a2a2a; color:white; }
   button.wyslij { width:100%; background:#e10600; color:white; border:none; padding:15px; border-radius:12px; font-size:17px; font-weight:bold; margin-top:20px; cursor:pointer; }
+  button.wyslij:disabled { background:#555; }
   .ukryty { display:none; }
   .wroc { width:100%; background:none; border:none; color:#aaa; font-size:15px; margin-top:12px; cursor:pointer; }
+  .wynik { text-align:center; font-weight:bold; }
   footer { text-align:center; color:#777; padding:25px; font-size:14px; }
 </style>
 </head>
@@ -56,23 +57,24 @@
   <div class="box ukryty" id="pzpBox">
     <h2>Chcesz PZP?</h2>
     <p>Wypełnij formularz, a napiszę do Ciebie na WhatsApp.</p>
-    <form action="https://formsubmit.co/hubert.szymaniakk@gmail" method="POST">
-      <input type="hidden" name="_subject" value="Nowe zgłoszenie PZP">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="pzpForm">
+      <input type="hidden" name="fi-text-typ" value="PZP">
+      <input type="hidden" name="_gotcha" style="display:none !important">
 
       <label>Nazwa kanału</label>
-      <input name="nazwa_kanalu" placeholder="Wpisz nazwę kanału" required>
+      <input name="fi-text-nazwa_kanalu" placeholder="Wpisz nazwę kanału" required>
 
       <label>Ilość obserwujących</label>
-      <input name="ilosc_obserwujacych" type="number" placeholder="np. 250" required>
+      <input name="fi-number-ilosc_obserwujacych" type="number" placeholder="np. 250" required>
 
       <label>Tematyka</label>
-      <input name="tematyka" placeholder="np. motoryzacja, gry, memy" required>
+      <input name="fi-text-tematyka" placeholder="np. motoryzacja, gry, memy" required>
 
       <label>Numer telefonu</label>
-      <input name="telefon" type="tel" placeholder="np. 123 456 789" required>
+      <input name="fi-text-telefon" type="tel" placeholder="np. 123 456 789" required>
 
       <button class="wyslij" type="submit">Wyślij zgłoszenie PZP</button>
+      <p class="wynik"></p>
     </form>
     <button class="wroc" onclick="wroc()">← Wróć</button>
   </div>
@@ -80,17 +82,18 @@
   <div class="box ukryty" id="zdjecieBox">
     <h2>Prześlij zdjęcie</h2>
     <p>Wpisz nick i dodaj zdjęcia.</p>
-    <form action="https://formsubmit.co/hubert.szymaniakk@gmail.com" method="POST" enctype="multipart/form-data">
-      <input type="hidden" name="_subject" value="Nowe zdjęcia - Motoryzacja">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="zdjecieForm">
+      <input type="hidden" name="fi-text-typ" value="Zdjęcie">
+      <input type="hidden" name="_gotcha" style="display:none !important">
 
       <label>Nick, pod którym wysyłasz</label>
-      <input name="nick" placeholder="Wpisz swój nick" required>
+      <input name="fi-text-nick" placeholder="Wpisz swój nick" required>
 
       <label>Zdjęcia</label>
-      <input name="zdjecia" type="file" accept="image/*" multiple required>
+      <input name="fi-file-zdjecia[]" type="file" accept="image/*" multiple required>
 
       <button class="wyslij" type="submit">Wyślij zdjęcia</button>
+      <p class="wynik"></p>
     </form>
     <button class="wroc" onclick="wroc()">← Wróć</button>
   </div>
@@ -98,7 +101,11 @@
 
 <footer>Motoryzacja © 2027<br>Wszystkie prawa zastrzeżone</footer>
 
+<script src="https://forminit.com/sdk/v1/forminit.js"></script>
 <script>
+const FORM_ID = 'ss7hdes81ep';
+const forminit = new Forminit();
+
 function pokaz(co) {
   document.getElementById('wyborBox').classList.add('ukryty');
   document.getElementById('pzpBox').classList.add('ukryty');
@@ -111,6 +118,33 @@ function wroc() {
   document.getElementById('pzpBox').classList.add('ukryty');
   document.getElementById('zdjecieBox').classList.add('ukryty');
 }
+
+async function wyslij(e) {
+  e.preventDefault();
+  const form = e.target;
+  const przycisk = form.querySelector('.wyslij');
+  const wynik = form.querySelector('.wynik');
+  const staryTekst = przycisk.innerText;
+
+  przycisk.disabled = true;
+  przycisk.innerText = 'Wysyłanie...';
+  wynik.innerText = '';
+
+  const { error } = await forminit.submit(FORM_ID, new FormData(form));
+
+  przycisk.disabled = false;
+  przycisk.innerText = staryTekst;
+
+  if (error) {
+    wynik.innerText = '❌ Błąd. Spróbuj jeszcze raz.';
+  } else {
+    wynik.innerText = '✅ Wysłano!';
+    form.reset();
+  }
+}
+
+document.getElementById('pzpForm').addEventListener('submit', wyslij);
+document.getElementById('zdjecieForm').addEventListener('submit', wyslij);
 </script>
 
 </body>
